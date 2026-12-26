@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KEDAI BOBA MILK TEA: Break-Even Challenge</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #fdf6ec;
+      --card: #ffffff;
+      --primary: #8b5a2b;
+      --primary-dark: #5c3a21;
+      --accent: #f4a261;
+      --yellow-box: #fff3a0;
+      --green: #2a9d8f;
+      --red: #e76f51;
+      --text: #332920;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      background: linear-gradient(135deg, #6f4e37, #a67c52);
+      color: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0; font-size: 1.9rem; letter-spacing: 1px; }
+    header p { margin: 8px 0 0; opacity: 0.9; font-size: 1rem; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #e6d5c3;
+      color: var(--primary-dark);
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(139,90,43,0.3); }
+    .tab-btn:hover:not(.active) { background: #d5bfa9; }
+
+    .tab-content { display: none; background: var(--card); padding: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin: 18px 0; }
+    .formula-card {
+      background: #fff8ef;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+    }
+    .formula-card h3 { margin: 0 0 6px; color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #e0d5c8; padding: 12px; text-align: left; vertical-align: middle; }
+    th { background: var(--primary); color: white; }
+    tr:nth-child(even) { background: #fcf8f3; }
+
+    input.ans-input {
+      width: 110px;
+      padding: 10px;
+      background: var(--yellow-box);
+      border: 2px solid #d4b106;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    input.ans-input:focus { outline: none; border-color: var(--primary); }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .correct { background: #d4f4ee; color: #176b5e; }
+    .wrong { background: #fde2dc; color: #b53f24; }
+    .empty { background: #eee; color: #666; }
+
+    .summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 20px;
+      padding: 18px;
+      background: #fff5e6;
+      border-radius: 12px;
+      border-left: 6px solid var(--primary);
+    }
+    .summary-item h4 { margin: 0; font-size: 0.9rem; color: #666; }
+    .summary-item p { margin: 4px 0 0; font-size: 1.5rem; font-weight: bold; color: var(--primary-dark); }
+
+    .btn-action {
+      padding: 10px 18px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-action:hover { background: var(--primary-dark); }
+
+    .model-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; align-items: start; }
+    @media (max-width: 768px) { .model-layout { grid-template-columns: 1fr; } }
+
+    .chart-box { background: #fff; border: 1px solid #e0d5c8; border-radius: 12px; padding: 15px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🧋 KEDAI BOBA MILK TEA</h1>
+    <p>Break-Even Challenge — Model Matematik Linear Gerai Boba Karnival Kolej</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('cara-main', this)">📖 CARA MAIN</button>
+    <button class="tab-btn" onclick="openTab('game-arena', this)">🎮 GAME ARENA</button>
+    <button class="tab-btn" onclick="openTab('graf-model', this)">📈 GRAF & MODEL</button>
+  </div>
+
+  <!-- TAB 1: CARA MAIN -->
+  <div id="cara-main" class="tab-content active">
+    <h2>Cerita Masalah</h2>
+    <p>Anda mahu membuka gerai air boba di karnival kolej. Anda perlu menggunakan <strong>model matematik linear</strong> untuk mengelakkan kerugian dan mencapai keuntungan maksimum!</p>
+
+    <div class="formula-grid">
+      <div class="formula-card">
+        <h3>Kos, C(x)</h3>
+        <p><strong>C(x) = 120 + 2x</strong></p>
+        <small>Sewa tapak RM120 + Kos bahan RM2/cawan</small>
+      </div>
+      <div class="formula-card">
+        <h3>Hasil, R(x)</h3>
+        <p><strong>R(x) = 5x</strong></p>
+        <small>Harga jualan RM5/cawan</small>
+      </div>
+      <div class="formula-card">
+        <h3>Untung, P(x)</h3>
+        <p><strong>P(x) = R(x) - C(x)</strong></p>
+        <small>Atau P(x) = 3x - 120</small>
+      </div>
+    </div>
+
+    <h3>Cara Main:</h3>
+    <ol>
+      <li>Pergi ke tab <strong>GAME ARENA</strong>.</li>
+      <li>Baca cabaran pada setiap Level dan kira jawapan menggunakan persamaan <code>C(x)</code>, <code>R(x)</code> atau <code>P(x)</code>.</li>
+      <li>Taip jawapan <strong>nombor sahaja</strong> di dalam kotak berwarna <strong>KUNING</strong>.</li>
+      <li>Lihat status maklum balas dan markah anda secara automatik. Rujuk tab <strong>GRAF & MODEL</strong> jika perlukan bantuan.</li>
+    </ol>
+    <p><strong>🏆 SYARAT MENANG:</strong> Kumpul <strong>100 markah</strong> untuk menjadi <em>JUARA MODELING!</em></p>
+    <button class="btn-action" onclick="document.querySelectorAll('.tab-btn')[1].click()">Mula Main Sekarang ➜</button>
+  </div>
+
+  <!-- TAB 2: GAME ARENA -->
+  <div id="game-arena" class="tab-content">
+    <h2>Arena Cabaran</h2>
+    <p>Isi jawapan (nombor sahaja) dalam kotak kuning:</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 14%;">Level</th>
+          <th style="width: 44%;">Cabaran / Soalan</th>
+          <th style="width: 14%;">Jawapan Anda</th>
+          <th style="width: 18%;">Status</th>
+          <th style="width: 10%; text-align:center;">Markah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Level 1</strong><br><small>(30 Markah)</small></td>
+          <td>Sewa tapak RM120, kos bahan RM2/cawan, harga jual RM5/cawan. Berapakah bilangan cawan (<strong>x</strong>) untuk capai <strong>Titik Pulangan Modal (TPM)</strong>?</td>
+          <td><input type="number" id="ans1" class="ans-input" placeholder="?" oninput="checkGame()"></td>
+          <td><span id="status1" class="status-badge empty">Belum dijawab</span></td>
+          <td style="text-align:center; font-weight:bold;" id="score1">0</td>
+        </tr>
+        <tr>
+          <td><strong>Level 2</strong><br><small>(35 Markah)</small></td>
+          <td>Sewa tapak naik kepada <strong>RM150</strong> (kos bahan & harga jual kekal). Berapakah bilangan cawan (<strong>x</strong>) baru untuk capai <strong>Titik Pulangan Modal (TPM)</strong>?</td>
+          <td><input type="number" id="ans2" class="ans-input" placeholder="?" oninput="checkGame()"></td>
+          <td><span id="status2" class="status-badge empty">Belum dijawab</span></td>
+          <td style="text-align:center; font-weight:bold;" id="score2">0</td>
+        </tr>
+        <tr>
+          <td><strong>Level 3</strong><br><small>(35 Markah)</small></td>
+          <td>Dengan model asal (Sewa RM120, kos RM2, jual RM5), berapakah <strong>jumlah keuntungan (RM)</strong> jika anda berjaya menjual <strong>60 cawan</strong>?</td>
+          <td><input type="number" id="ans3" class="ans-input" placeholder="?" oninput="checkGame()"></td>
+          <td><span id="status3" class="status-badge empty">Belum dijawab</span></td>
+          <td style="text-align:center; font-weight:bold;" id="score3">0</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="summary-bar">
+      <div class="summary-item">
+        <h4>JUMLAH MARKAH</h4>
+        <p id="totalScore">0 / 100</p>
+      </div>
+      <div class="summary-item">
+        <h4>PANGKAT</h4>
+        <p id="rankText">CUBA LAGI</p>
+      </div>
+      <button class="btn-action" onclick="resetGame()">🔄 Set Semula</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: GRAF & MODEL -->
+  <div id="graf-model" class="tab-content">
+    <h2>Analisis Titik Pulangan Modal Kedai Boba Milk Tea</h2>
+    <p>Model Asal: <strong>Kos C(x) = 120 + 2x</strong> | <strong>Hasil R(x) = 5x</strong> | <strong>Untung P(x) = 3x - 120</strong></p>
+
+    <div class="model-layout">
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Bil. Cawan (x)</th>
+              <th>Kos C(x)</th>
+              <th>Hasil R(x)</th>
+              <th>Untung P(x)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>120</td><td>0</td><td style="color:#b53f24;">-120</td></tr>
+            <tr><td>10</td><td>140</td><td>50</td><td style="color:#b53f24;">-90</td></tr>
+            <tr><td>20</td><td>160</td><td>100</td><td style="color:#b53f24;">-60</td></tr>
+            <tr><td>30</td><td>180</td><td>150</td><td style="color:#b53f24;">-30</td></tr>
+            <tr style="background:#fff3a0; font-weight:bold;"><td>40 (TPM)</td><td>200</td><td>200</td><td>0</td></tr>
+            <tr><td>50</td><td>220</td><td>250</td><td style="color:#176b5e;">30</td></tr>
+            <tr><td>60</td><td>240</td><td>300</td><td style="color:#176b5e;">60</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart-box">
+        <canvas id="bobaChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function checkGame() {
+    const a1 = document.getElementById('ans1').value.trim();
+    const a2 = document.getElementById('ans2').value.trim();
+    const a3 = document.getElementById('ans3').value.trim();
+
+    let s1 = 0, s2 = 0, s3 = 0;
+
+    // Level 1: 120 + 2x = 5x => 3x = 120 => x = 40
+    if (a1 === "") setStatus('status1', 'Belum dijawab', 'empty');
+    else if (Number(a1) === 40) { s1 = 30; setStatus('status1', 'BETUL! (+30)', 'correct'); }
+    else setStatus('status1', 'SALAH! Cuba lagi', 'wrong');
+
+    // Level 2: 150 + 2x = 5x => 3x = 150 => x = 50
+    if (a2 === "") setStatus('status2', 'Belum dijawab', 'empty');
+    else if (Number(a2) === 50) { s2 = 35; setStatus('status2', 'BETUL! (+35)', 'correct'); }
+    else setStatus('status2', 'SALAH! Semak sewa baru', 'wrong');
+
+    // Level 3: P(60) = 5(60) - (120 + 2(60)) = 300 - 240 = 60
+    if (a3 === "") setStatus('status3', 'Belum dijawab', 'empty');
+    else if (Number(a3) === 60) { s3 = 35; setStatus('status3', 'BETUL! (+35)', 'correct'); }
+    else setStatus('status3', 'SALAH! Kira R(60) - C(60)', 'wrong');
+
+    document.getElementById('score1').innerText = s1;
+    document.getElementById('score2').innerText = s2;
+    document.getElementById('score3').innerText = s3;
+
+    const total = s1 + s2 + s3;
+    document.getElementById('totalScore').innerText = total + " / 100";
+
+    let rank = "CUBA LAGI";
+    if (total === 100) rank = "🏆 JUARA MODELING";
+    else if (total >= 50) rank = "🌟 USAHAWAN MUDA";
+    document.getElementById('rankText').innerText = rank;
+  }
+
+  function setStatus(id, text, cls) {
+    const el = document.getElementById(id);
+    el.innerText = text;
+    el.className = 'status-badge ' + cls;
+  }
+
+  function resetGame() {
+    document.getElementById('ans1').value = '';
+    document.getElementById('ans2').value = '';
+    document.getElementById('ans3').value = '';
+    checkGame();
+  }
+
+  const ctx = document.getElementById('bobaChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [0, 10, 20, 30, 40, 50, 60],
+      datasets: [
+        {
+          label: 'Kos C(x) = 120 + 2x',
+          data: [120, 140, 160, 180, 200, 220, 240],
+          borderColor: '#2a9d8f',
+          backgroundColor: '#2a9d8f',
+          tension: 0.1,
+          borderWidth: 3
+        },
+        {
+          label: 'Hasil R(x) = 5x',
+          data: [0, 50, 100, 150, 200, 250, 300],
+          borderColor: '#e76f51',
+          backgroundColor: '#e76f51',
+          tension: 0.1,
+          borderWidth: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: { display: true, text: 'Graf Analisis Titik Pulangan Modal (TPM = 40 cawan)' }
+      },
+      scales: {
+        x: { title: { display: true, text: 'Bilangan Cawan, x' } },
+        y: { title: { display: true, text: 'Nilai (RM)' }, beginAtZero: true }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
